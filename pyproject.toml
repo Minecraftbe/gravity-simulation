@@ -1,0 +1,22 @@
+[project]
+name = "gravity-simulation"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Minecraftbe", email = "real@minecraftbe.cn" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "pygame-ce>=2.5.8",
+]
+
+[project.scripts]
+pvz-py = "gravity_simulation:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = []
