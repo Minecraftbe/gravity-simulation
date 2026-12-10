@@ -71,6 +71,10 @@ class Trajectory:
     def capacity(self) -> int:
         return self._capacity
 
+    @property
+    def points(self) -> NDArray[np.float64]:
+        return self._pts[:self._length].copy()
+
     def segments(self) -> _Segments:
         length = self._length
         if length < 2:
@@ -184,6 +188,9 @@ class TrajectoryManager:
     def segments(self) -> list[tuple[_Color, _Segments]]:
         return [(t.color, t.segments()) for t in self._t]
 
+    def points(self) -> list[tuple[_Color, NDArray[np.float64]]]:
+        return [(t.color, t.points) for t in self._t]
+
     def filter_segments_in_region(
         self, region: FRect
     ) -> list[tuple[_Color, _Segments]]:
@@ -269,12 +276,11 @@ class Camera:
 
         scale = (to.height / 2) / half_h
 
-        for color, lines in trajectories.filter_segments_in_region(plane):
-            lines[..., 0] = (lines[..., 0] - cx) * scale + screen_w / 2
-            lines[..., 1] = -(lines[..., 1] - cy) * scale + screen_h / 2
-            # 这里由于我自行优化的格式和pygame不一致，无法lines批量绘画，干脆摆烂了先跑起来再说
-            for line in lines:
-                pygame.draw.line(to, color, line[0], line[1])
+        for color, lines in trajectories.points():
+            if lines.size >= 2*2:
+                lines[..., 0] = (lines[..., 0] - cx) * scale + screen_w / 2
+                lines[..., 1] = -(lines[..., 1] - cy) * scale + screen_h / 2
+                pygame.draw.lines(to, color, False, lines)
 
         for spr in pygame.sprite.spritecollide(
             plane, group, False, pygame.sprite.collide_rect
@@ -290,7 +296,7 @@ class Camera:
 
 
 def main() -> None:
-    print("Hello from pvz-py!")
+    print("Hello world!")
 
     # 初始化Pygame
     pygame.init()
