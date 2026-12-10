@@ -73,7 +73,7 @@ class Trajectory:
 
     @property
     def points(self) -> NDArray[np.float64]:
-        return self._pts[:self._length].copy()
+        return self._pts[: self._length].copy()
 
     def segments(self) -> _Segments:
         length = self._length
@@ -277,7 +277,7 @@ class Camera:
         scale = (to.height / 2) / half_h
 
         for color, lines in trajectories.points():
-            if lines.size >= 2*2:
+            if lines.size >= 2 * 2:
                 lines[..., 0] = (lines[..., 0] - cx) * scale + screen_w / 2
                 lines[..., 1] = -(lines[..., 1] - cy) * scale + screen_h / 2
                 pygame.draw.lines(to, color, False, lines)
@@ -305,7 +305,7 @@ def main() -> None:
     # 设置窗口大小
     size = (700, 500)
     aspect = size[0] / size[1]
-    screen = pygame.display.set_mode(size)
+    screen = pygame.display.set_mode(size, flags=pygame.RESIZABLE)
     clock = pygame.Clock()
 
     # 设置窗口标题
@@ -345,6 +345,10 @@ def main() -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 done = True
+            elif event.type == pygame.VIDEORESIZE:
+                if screen.height > 0:
+                    aspect = screen.width / screen.height
+                    camera.aspect = aspect
 
         while accumulator >= TICK_DT:
             # sim()
