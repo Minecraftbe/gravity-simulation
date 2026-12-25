@@ -110,7 +110,7 @@ def main() -> None:
     # 游戏循环
     done = False
     accumulator = 0
-    stride: float = 1000  # sec/sec
+    stride: float = 10000  # sec/sec
     while not done:
         accumulator += clock.tick() / 1000
         # 处理事件
